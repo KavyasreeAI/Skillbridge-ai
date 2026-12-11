@@ -18,7 +18,8 @@ menu = st.sidebar.selectbox(
         "Skill Gap Analyzer",
         "Candidate Evaluation",
         "Job Role Matcher",
-        "Company Dashboard"
+        "Company Dashboard",
+        "AI Career Assistant"
     ]
 )
 
