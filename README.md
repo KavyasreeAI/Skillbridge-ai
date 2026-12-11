@@ -39,6 +39,10 @@ streamlit run app.py
 - 
 <img width="1366" height="768" alt="Screenshot (322)" src="https://github.com/user-attachments/assets/381a1ebd-fd46-4ca6-9cee-31eb318bff90" />
 
+## Project Screenshot
+
+![SKILLBRIDGE AI Homepage](skillbridge-homepage.png)
+
 ## Project Goal
 To make skill assessment, job-role discovery, and career planning more accessible through one platform.
 
