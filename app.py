@@ -3,43 +3,90 @@ import streamlit as st
 
 st.set_page_config(
     page_title="SKILLBRIDGE AI",
-    page_icon="🌉",
+    page_icon="🚀",
     layout="wide"
 )
 
-st.title("🌉 SKILLBRIDGE AI")
-st.subheader("AI-Powered Talent Matching Platform")
+st.title("🚀 SKILLBRIDGE AI")
+st.subheader("Intelligent Talent Matching Platform")
+st.write("Connect skills with the right opportunities.")
 
-st.write("Connect company requirements with candidate skills.")
-
-st.divider()
-
-st.header("🎯 Talent Matcher")
-
-required = st.text_input(
-    "Company Required Skills",
-    placeholder="Python, AI, SQL"
+menu = st.sidebar.selectbox(
+    "Choose Module",
+    [
+        "AI Talent Matcher",
+        "Skill Gap Analyzer",
+        "Candidate Evaluation",
+        "Job Role Matcher",
+        "Company Dashboard"
+    ]
 )
 
-candidate = st.text_input(
-    "Candidate Skills",
-    placeholder="Python, HTML"
-)
+if menu == "AI Talent Matcher":
+    st.header("🎯 AI Talent Matcher")
+    skills = st.text_input("Enter your skills", "Python, AI")
+    required = st.text_input("Required company skills", "Python, AI, SQL")
 
-if st.button("Analyze Candidate"):
-    req = [x.strip().lower() for x in required.split(",") if x.strip()]
-    cand = [x.strip().lower() for x in candidate.split(",") if x.strip()]
+    if st.button("Find Match"):
+        candidate = {s.strip().lower() for s in skills.split(",") if s.strip()}
+        needs = {s.strip().lower() for s in required.split(",") if s.strip()}
+        score = len(candidate & needs) / len(needs) * 100 if needs else 0
+        st.metric("Skill Match", f"{score:.0f}%")
+        st.write("Matched:", ", ".join(sorted(candidate & needs)) or "None")
+        st.write("Missing:", ", ".join(sorted(needs - candidate)) or "None")
 
-    if not req or not cand:
-        st.warning("Please enter both skill lists.")
-    else:
-        matched = [x for x in req if x in cand]
-        missing = [x for x in req if x not in cand]
-        score = round(len(matched) / len(req) * 100)
+elif menu == "Skill Gap Analyzer":
+    st.header("📊 Skill Gap Analyzer")
+    required = st.text_input("Required Skills", "Python, AI, SQL")
+    candidate = st.text_input("Candidate Skills", "Python, HTML")
 
-        st.metric("Skill Match", f"{score}%")
-        st.success("Matched Skills: " + (", ".join(matched) or "None"))
-        st.error("Missing Skills: " + (", ".join(missing) or "None"))
+    if st.button("Analyze Skill Gap"):
+        r = {s.strip().lower() for s in required.split(",") if s.strip()}
+        c = {s.strip().lower() for s in candidate.split(",") if s.strip()}
+        score = len(r & c) / len(r) * 100 if r else 0
+        st.metric("Skill Coverage", f"{score:.0f}%")
+        st.success("Matched: " + (", ".join(sorted(r & c)) or "None"))
+        st.warning("Skills to learn: " + (", ".join(sorted(r - c)) or "None"))
 
-st.divider()
-st.caption("SKILLBRIDGE AI | Talent Matching Prototype")
+elif menu == "Candidate Evaluation":
+    st.header("🧑‍💼 Candidate Evaluation")
+    name = st.text_input("Candidate Name")
+    skill_score = st.slider("Skills Score", 0, 100, 80)
+    experience_score = st.slider("Experience Score", 0, 100, 70)
+
+    if st.button("Evaluate Candidate"):
+        score = skill_score * 0.7 + experience_score * 0.3
+        st.metric("Demo Evaluation Score", f"{score:.1f}/100")
+        st.write("Candidate:", name or "Unnamed")
+        st.info("This is a demo score, not a validated hiring decision.")
+
+elif menu == "Job Role Matcher":
+    st.header("💼 Job Role Matcher")
+    skills = st.text_input("Enter Candidate Skills", "Python, AI")
+    jobs = {
+        "AI Engineer": {"python", "ai"},
+        "Data Analyst": {"sql", "python", "data analysis"},
+        "Machine Learning Engineer": {"python", "machine learning", "deep learning"},
+        "Python Developer": {"python", "django", "flask"},
+        "Data Scientist": {"python", "statistics", "data science"}
+    }
+
+    if st.button("Find Suitable Jobs"):
+        candidate = {s.strip().lower() for s in skills.split(",") if s.strip()}
+        results = []
+        for role, required in jobs.items():
+            score = len(candidate & required) / len(required) * 100
+            results.append((role, score))
+        for role, score in sorted(results, key=lambda x: x[1], reverse=True):
+            st.write(f"**{role}** — {score:.0f}% match")
+            st.progress(int(score))
+
+elif menu == "Company Dashboard":
+    st.header("🏢 Company Dashboard")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Demo Candidates", "12")
+    col2.metric("Skills Tracked", "18")
+    col3.metric("Job Roles", "5")
+    st.caption("Illustrative demo figures — not live company data.")
+    st.info("Candidate records and company accounts are not connected yet.")
+
