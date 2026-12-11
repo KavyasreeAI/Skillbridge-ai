@@ -23,6 +23,44 @@ menu = st.sidebar.selectbox(
     ]
 )
 
+elif menu == "AI Career Assistant":
+    st.header("🤖 AI Career Assistant")
+    st.write("Get AI-powered career guidance based on your skills.")
+
+    skills = st.text_area("Enter your skills", "Python, AI, SQL")
+    goal = st.text_input("Your career goal", "AI Engineer")
+
+    if st.button("Generate Career Advice"):
+        try:
+            from huggingface_hub import InferenceClient
+
+            client = InferenceClient(
+                model="HuggingFaceH4/zephyr-7b-beta",
+                token=st.secrets["HF_TOKEN"]
+            )
+
+            with st.spinner("AI is thinking..."):
+                response = client.chat_completion(
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": (
+                                f"Act as a career mentor. Candidate skills: {skills}. "
+                                f"Career goal: {goal}. Give a practical skill-gap "
+                                "analysis and a short learning roadmap."
+                            )
+                        }
+                    ],
+                    max_tokens=400
+                )
+
+            st.subheader("Career Guidance")
+            st.write(response.choices[0].message.content)
+
+        except Exception as e:
+            st.error(f"AI connection issue: {e}")
+
+
 if menu == "AI Talent Matcher":
     st.header("🎯 AI Talent Matcher")
     skills = st.text_input("Enter your skills", "Python, AI")
