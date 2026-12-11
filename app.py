@@ -8,15 +8,11 @@ st.set_page_config(
 )
 
 def parse_skills(value):
-    return {
-        item.strip().lower()
-        for item in value.split(",")
-        if item.strip()
-    }
+    return {x.strip().lower() for x in value.split(",") if x.strip()}
 
 st.title("🚀 SKILLBRIDGE AI")
-st.subheader("Intelligent Talent Matching Platform")
-st.write("Connecting talent, skills and opportunities.")
+st.caption("Intelligent Talent Matching Platform")
+st.write("Connecting skills, candidates and opportunities.")
 
 menu = st.sidebar.selectbox(
     "Choose Module",
@@ -30,96 +26,76 @@ menu = st.sidebar.selectbox(
     ]
 )
 
-# 1. AI TALENT MATCHER
+# 1. TALENT MATCHER
 if menu == "AI Talent Matcher":
     st.header("🎯 AI Talent Matcher")
-
-    skills = st.text_input("Candidate Skills", "Python, AI")
-    required = st.text_input("Required Company Skills", "Python, AI, SQL")
+    candidate = st.text_input("Candidate Skills", "Python, AI")
+    required = st.text_input("Company Required Skills", "Python, AI, SQL")
 
     if st.button("Find Match"):
-        candidate = parse_skills(skills)
-        needs = parse_skills(required)
-
-        if not needs:
-            st.warning("Enter company requirements.")
+        c, r = parse_skills(candidate), parse_skills(required)
+        if not r:
+            st.warning("Enter required skills.")
         else:
-            matched = candidate & needs
-            missing = needs - candidate
-            score = len(matched) / len(needs) * 100
+            matched = c & r
+            missing = r - c
+            st.metric("Skill Match", f"{len(matched)/len(r)*100:.0f}%")
+            st.success("Matched: " + (", ".join(sorted(matched)) or "None"))
+            st.warning("Missing: " + (", ".join(sorted(missing)) or "None"))
 
-            st.metric("Skill Match", f"{score:.0f}%")
-            st.write("Matched Skills:", ", ".join(sorted(matched)) or "None")
-            st.write("Missing Skills:", ", ".join(sorted(missing)) or "None")
-
-# 2. SKILL GAP ANALYZER
+# 2. SKILL GAP
 elif menu == "Skill Gap Analyzer":
     st.header("📊 Skill Gap Analyzer")
-
     required = st.text_input("Required Skills", "Python, AI, SQL")
     candidate = st.text_input("Candidate Skills", "Python, HTML")
 
     if st.button("Analyze Skill Gap"):
-        r = parse_skills(required)
-        c = parse_skills(candidate)
-
+        r, c = parse_skills(required), parse_skills(candidate)
         if not r:
             st.warning("Enter required skills.")
         else:
-            matched = r & c
-            missing = r - c
-            score = len(matched) / len(r) * 100
-
-            st.metric("Skill Coverage", f"{score:.0f}%")
+            matched, missing = r & c, r - c
+            st.metric("Skill Coverage", f"{len(matched)/len(r)*100:.0f}%")
             st.success("Matched: " + (", ".join(sorted(matched)) or "None"))
-            st.warning("Skills to Learn: " + (", ".join(sorted(missing)) or "None"))
+            st.warning("Learn: " + (", ".join(sorted(missing)) or "None"))
 
 # 3. CANDIDATE EVALUATION
 elif menu == "Candidate Evaluation":
     st.header("🧑‍💼 Candidate Evaluation")
-
     name = st.text_input("Candidate Name")
-    skill_score = st.slider("Skills Score", 0, 100, 80)
-    experience_score = st.slider("Experience Score", 0, 100, 70)
+    skills = st.slider("Skills Score", 0, 100, 80)
+    experience = st.slider("Experience Score", 0, 100, 70)
 
     if st.button("Evaluate Candidate"):
-        score = skill_score * 0.7 + experience_score * 0.3
-
+        score = skills * 0.7 + experience * 0.3
         st.metric("Demo Evaluation Score", f"{score:.1f}/100")
         st.write("Candidate:", name or "Unnamed")
-        st.info("Demo score only. This is not a validated hiring decision.")
+        st.info("Demo score only. Not a validated hiring decision.")
 
 # 4. JOB ROLE MATCHER
 elif menu == "Job Role Matcher":
     st.header("💼 Job Role Matcher")
-
-    skills = st.text_input("Candidate Skills", "Python, AI, SQL")
+    skills = st.text_input("Your Skills", "Python, AI, SQL")
 
     jobs = {
         "AI Engineer": {"python", "ai"},
         "Data Analyst": {"sql", "python", "data analysis"},
-        "Machine Learning Engineer": {
-            "python", "machine learning", "deep learning"
-        },
+        "Machine Learning Engineer": {"python", "machine learning", "deep learning"},
         "Python Developer": {"python", "django", "flask"},
         "Data Scientist": {"python", "statistics", "data science"}
     }
 
     if st.button("Find Suitable Jobs"):
         candidate = parse_skills(skills)
-
         if not candidate:
-            st.warning("Enter candidate skills.")
+            st.warning("Enter your skills.")
         else:
-            results = []
-
-            for role, required in jobs.items():
-                score = len(candidate & required) / len(required) * 100
-                results.append((role, score))
-
-            for role, score in sorted(
-                results, key=lambda item: item[1], reverse=True
+            for role, required in sorted(
+                jobs.items(),
+                key=lambda item: len(candidate & item[1]) / len(item[1]),
+                reverse=True
             ):
+                score = len(candidate & required) / len(required) * 100
                 st.write(f"**{role}** — {score:.0f}% match")
                 st.progress(int(score))
 
@@ -127,76 +103,73 @@ elif menu == "Job Role Matcher":
 elif menu == "Company Dashboard":
     st.header("🏢 Company Dashboard")
     st.caption("Illustrative demo data")
+    a, b, c = st.columns(3)
+    a.metric("Demo Candidates", "12")
+    b.metric("Skills Tracked", "18")
+    c.metric("Job Roles", "5")
+    st.info("Sample figures only. No live company database is connected.")
 
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Demo Candidates", "12")
-    col2.metric("Skills Tracked", "18")
-    col3.metric("Job Roles", "5")
-
-    st.info(
-        "These are sample figures. No live company database "
-        "or candidate records are connected yet."
-    )
-
-# 6. AI CAREER ASSISTANT
+# 6. CAREER ASSISTANT
 elif menu == "AI Career Assistant":
     st.header("🤖 AI Career Assistant")
-    st.write("Get career guidance using a Hugging Face language model.")
+    st.write("Get career guidance based on your skills and career goal.")
 
-    skills = st.text_area(
-        "Enter Your Skills",
-        "Python, AI, SQL"
+    skills = st.text_input("Your Skills", "Python, AI, SQL")
+    goal = st.selectbox(
+        "Choose Career Goal",
+        ["AI Engineer", "Data Analyst", "Machine Learning Engineer",
+         "Python Developer", "Data Scientist"]
     )
 
-    goal = st.text_input(
-        "Your Career Goal",
-        "AI Engineer"
-    )
+    roadmaps = {
+        "AI Engineer": [
+            "Strengthen Python programming",
+            "Learn machine learning fundamentals",
+            "Practice model building with scikit-learn",
+            "Build and deploy an AI project"
+        ],
+        "Data Analyst": [
+            "Learn SQL queries",
+            "Improve Excel skills",
+            "Practice Python and Pandas",
+            "Build Power BI dashboards"
+        ],
+        "Machine Learning Engineer": [
+            "Master Python and data processing",
+            "Learn supervised and unsupervised learning",
+            "Study model evaluation",
+            "Build and deploy ML projects"
+        ],
+        "Python Developer": [
+            "Strengthen Python fundamentals",
+            "Learn APIs and backend development",
+            "Practice Django or Flask",
+            "Build and deploy web applications"
+        ],
+        "Data Scientist": [
+            "Learn statistics and probability",
+            "Practice Python and Pandas",
+            "Study machine learning",
+            "Complete real-world data projects"
+        ]
+    }
 
     if st.button("Generate Career Advice"):
-        token = st.secrets.get("HF_TOKEN", "")
-
-        if not token:
-            st.error("HF_TOKEN is missing. Add it in Streamlit Secrets.")
-        elif not skills.strip() or not goal.strip():
-            st.warning("Enter your skills and career goal.")
+        if not skills.strip():
+            st.warning("Please enter your skills.")
         else:
-            try:
-                from huggingface_hub import InferenceClient
+            st.subheader("Your Career Roadmap")
+            st.write("**Current skills:**", skills)
+            st.write("**Career goal:**", goal)
 
-                client = InferenceClient(token=token)
+            st.write("**Recommended learning steps:**")
+            for i, step in enumerate(roadmaps[goal], 1):
+                st.write(f"{i}. {step}")
 
-                with st.spinner("AI is generating career guidance..."):
-                    response = client.chat_completion(
-                        model="Qwen/Qwen2.5-7B-Instruct",
-                        messages=[
-                            {
-                                "role": "system",
-                                "content": (
-                                    "You are a helpful career guidance assistant. "
-                                    "Give practical, realistic and concise advice."
-                                )
-                            },
-                            {
-                                "role": "user",
-                                "content": (
-                                    f"My skills are: {skills}. "
-                                    f"My career goal is: {goal}. "
-                                    "Identify my skill gaps and provide a "
-                                    "step-by-step learning roadmap."
-                                )
-                            }
-                        ],
-                        max_tokens=500
-                    )
+            st.success("Start with one step and build a practical project.")
+            st.caption(
+                "This is rule-based career guidance, not a live AI model response."
+            )
 
-                st.subheader("Your AI Career Guidance")
-                st.write(response.choices[0].message.content)
-
-            except Exception as error:
-                st.error(f"AI request failed: {error}")
-                st.caption(
-                    "Check your Hugging Face token, model availability "
-                    "and inference access."
-                )
-
+st.sidebar.divider()
+st.sidebar.caption("SKILLBRIDGE AI | Prototype")
